@@ -90,6 +90,19 @@ label{display:block;font-size:12px;color:#555;margin:8px 0 3px}
  .receipt{border:0;padding:0;font-size:11.5px}
 }
 
+/* ===== ubah struk ===== */
+#mPick{z-index:85}
+#mItem{z-index:90}
+.eHead{font-size:12px;color:#6f7b74;margin:0 0 8px}
+.ei{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px dashed #e3e8e4}
+.ei .nm{flex:1;font-size:13.5px;line-height:1.25}
+.ei .nm small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.ei .qt{display:flex;align-items:center;gap:5px}
+.ei .qt button{width:28px;height:28px;border-radius:8px;border:0;background:#f1f1f1;font-size:15px;font-weight:700}
+.ei .qt span{min-width:20px;text-align:center;font-weight:700;font-size:13px}
+.ei .hr{min-width:76px;text-align:right;font-weight:700;font-size:13px}
+.ei .x{border:0;background:#fdecec;color:#b00;border-radius:8px;width:28px;height:28px;font-size:15px;font-weight:700}
+
 /* ===== rekap v2 ===== */
 #mRekap .sheet{max-height:90vh;overflow:auto}
 /* tombol rekap (Tutup dll) selalu kelihatan, tak perlu scroll ke bawah */
@@ -199,7 +212,16 @@ label{display:block;font-size:12px;color:#555;margin:8px 0 3px}
 <div class="mask" id="mReceipt"><div class="sheet">
   <h2 class="noprint">Struk</h2>
   <div class="receipt" id="receiptText"></div>
-  <div class="acts noprint"><button id="rPrint">Cetak</button><button id="rShare" class="grey">Bagikan</button><button id="rClose" class="grey">Tutup</button></div>
+  <div id="rEditBox" style="display:none"></div>
+  <div class="acts noprint" id="rActs"><button id="rPrint">Cetak</button><button id="rShare" class="grey">Bagikan</button><button id="rEdit" class="grey">Ubah struk</button><button id="rClose" class="grey">Tutup</button></div>
+  <div class="acts noprint" id="rEditActs" style="display:none"><button id="rAdd">+ Tambah barang</button><button id="rSave">Simpan perubahan</button><button id="rCancel" class="grey">Batal</button></div>
+</div></div>
+
+<div class="mask" id="mPick"><div class="sheet">
+  <h2>Tambah barang ke struk</h2>
+  <input id="pQ" placeholder="Ketik nama barang..." autocomplete="off" inputmode="search">
+  <div id="pList" style="max-height:46vh;overflow:auto;margin-top:8px"></div>
+  <div class="acts"><button id="pClose" class="grey">Tutup</button></div>
 </div></div>
 
 <div class="mask" id="mCfg"><div class="sheet">
@@ -225,7 +247,7 @@ label{display:block;font-size:12px;color:#555;margin:8px 0 3px}
 
 <script>
 const BASE = [{"nama": "Alfa 600 ml", "ket": "", "sizes": [{"u": "", "m": null, "j1": 4000}]}, {"nama": "Ampera Putih (Plastik Indah)", "ket": "1 sak / 80 pcs", "sizes": [{"u": "24", "m": 9625, "j1": 12000}]}, {"nama": "Asoi Ampera Hitam", "ket": "1 sak / 100 pcs", "sizes": [{"u": "15", "m": 3780, "j1": 6000}, {"u": "17", "m": 3780, "j1": 6000}, {"u": "19", "m": 3780, "j1": 6000}, {"u": "24", "m": 3780, "j1": 6000}, {"u": "28", "m": 3780, "j1": 6000}, {"u": "35", "m": 3780, "j1": 6000}]}, {"nama": "Asoi Ampera Putih", "ket": "1 sak / 80 pcs", "sizes": [{"u": "15", "m": 9188, "j1": 11000}, {"u": "17", "m": 9188, "j1": 11000}, {"u": "19", "m": 9188, "j1": 11000}, {"u": "24", "m": 9188, "j1": 11000}, {"u": "28", "m": 9188, "j1": 11000}, {"u": "35", "m": 9188, "j1": 11000}, {"u": "50", "m": 10250, "j1": 13000}]}, {"nama": "Asoi AOG Hitam", "ket": "1 sak / 160 pcs", "sizes": [{"u": "15", "m": 3625, "j1": 5500}, {"u": "24", "m": 3625, "j1": 5500}, {"u": "26", "m": 3625, "j1": 5500}]}, {"nama": "Asoi AOG Warna", "ket": "1 sak / 160 pcs", "sizes": [{"u": "15", "m": 3656, "j1": 5500}, {"u": "24", "m": 3656, "j1": 5500}, {"u": "28", "m": 3656, "j1": 5500}]}, {"nama": "Asoi AOG Warna Merah", "ket": "1 sak / 160 pcs", "sizes": [{"u": "19", "m": 3656, "j1": 5500}, {"u": "35", "m": 3656, "j1": 5500}]}, {"nama": "Asoi Belido", "ket": "1 sak / 300 pcs", "sizes": [{"u": "15", "m": 3000, "j1": 5000}, {"u": "19", "m": 3000, "j1": 5000}, {"u": "23", "m": 3000, "j1": 5000}]}, {"nama": "Asoi Pop Ice 1 Cangkir", "ket": "1 pack isi 5", "sizes": [{"u": "5 pack", "m": 4000, "j1": 5500}]}, {"nama": "Asoi Pop Ice 2 Cangkir", "ket": "1 pack isi 5", "sizes": [{"u": "5 pack", "m": 4000, "j1": 5500}]}, {"nama": "Asoy Santer Bening", "ket": "1 sak / 80 pcs", "sizes": [{"u": "15", "m": 10375, "j1": 12000}, {"u": "19", "m": 10375, "j1": 12000}, {"u": "24", "m": 10375, "j1": 12000}, {"u": "28", "m": 10375, "j1": 12000}, {"u": "35", "m": 10375, "j1": 12000}]}, {"nama": "Botol Cabe 200 ml", "ket": "1 pack / 100 (+ongkir 3rb)", "sizes": [{"u": "", "m": 70000, "j1": 82000}]}, {"nama": "Botol Cantik 350 ml", "ket": "1 pack / 77 (+ongkir 3rb)", "sizes": [{"u": "", "m": 68450, "j1": 82000}]}, {"nama": "Botol Leon 200 ml", "ket": "1 pack / 100 (+ongkir 3rb)", "sizes": [{"u": "", "m": 88000, "j1": 103000}]}, {"nama": "Dus Caesar TPS", "ket": "per pack", "sizes": [{"u": "18 x 18", "m": 42650, "j1": 48000}, {"u": "20 x 20", "m": 50200, "j1": 56500}, {"u": "22 x 22", "m": 55600, "j1": 62500}, {"u": "25 x 25", "m": 77200, "j1": 86500}]}, {"nama": "Dus Draco TPS", "ket": "per pack", "sizes": [{"u": "20 x 20", "m": 50200, "j1": 56500}, {"u": "22 x 22", "m": 64250, "j1": 72000}]}, {"nama": "Dus Gretel GS Brown", "ket": "1 pack / 100 lbr", "sizes": [{"u": "12 x 12", "m": 50800, "j1": 57000}, {"u": "12 x 14", "m": 51300, "j1": 57500}, {"u": "12 x 16", "m": 56700, "j1": 64000}, {"u": "18 x 18", "m": 98300, "j1": 110500}]}, {"nama": "Dus Gretel Martabak GS", "ket": "1 coly / 500 lbr", "sizes": [{"u": "13,5 x 21", "m": 84200, "j1": 94500}]}, {"nama": "Dus Gretel TPS", "ket": "per pack", "sizes": [{"u": "20 x 20", "m": 57250, "j1": 64500}, {"u": "22 x 22", "m": 64250, "j1": 72000}, {"u": "25 x 25", "m": 91250, "j1": 102500}]}, {"nama": "Dus Mantap Donut GS", "ket": "1 coly / 400 lbr", "sizes": [{"u": "27 x 5 x 9,5 isi 3", "m": 108500, "j1": 119000}, {"u": "27 x 18,5 isi 6", "m": 157200, "j1": 173000}]}, {"nama": "Dus Mantap GS", "ket": "1 coly / 500 lbr", "sizes": [{"u": "13,5 x 21", "m": 82600, "j1": 88000}]}, {"nama": "Dus Polos TPS", "ket": "20 pack / 1000", "sizes": [{"u": "20 x 20", "m": 53450, "j1": 60000}, {"u": "22 x 22", "m": 60200, "j1": 67500}, {"u": "25 x 25", "m": 85600, "j1": 96000}]}, {"nama": "Dus SM Donut Plus Prime", "ket": "1 coly / 500 lbr", "sizes": [{"u": "27,5 x 9,5 isi 3", "m": 25280, "j1": 28000}, {"u": "27,5 x 18,5 isi 6", "m": 36280, "j1": 40000}]}, {"nama": "Garpu Putih", "ket": "1 dus / 120", "sizes": [{"u": "120", "m": 2708, "j1": 4000}]}, {"nama": "Gelas Aqua", "ket": "1 dus / 40", "sizes": [{"u": "220 ml", "m": 6000, "j1": 7500}]}, {"nama": "Gelas Oval 10 roll", "ket": "10 roll / isi 10", "sizes": [{"u": "12 Oz", "m": 19500, "j1": 22000}, {"u": "14 Oz", "m": 19500, "j1": 22000}, {"u": "16 Oz", "m": 19500, "j1": 22000}]}, {"nama": "Gelas Oval 5 roll", "ket": "5 roll / isi 50", "sizes": [{"u": "14 Oz", "m": 19500, "j1": 22000}, {"u": "16 Oz", "m": 19500, "j1": 22000}, {"u": "18 Oz", "m": 19500, "j1": 22000}, {"u": "22 Oz", "m": 19500, "j1": 22000}]}, {"nama": "Gelas Slim", "ket": "5 roll / 25", "sizes": [{"u": "18 Oz", "m": 19500, "j1": 22000}, {"u": "22 Oz", "m": 19500, "j1": 22000}]}, {"nama": "Gelas Ulir", "ket": "1 dus / 40", "sizes": [{"u": "130 ml", "m": 5625, "j1": 7000}, {"u": "160 ml", "m": 5625, "j1": 7000}]}, {"nama": "Golda", "ket": "", "sizes": [{"u": "", "m": null, "j1": 5000}]}, {"nama": "HD Belido 1", "ket": "1 sak / 150", "sizes": [{"u": "150", "m": 8300, "j1": 10000}]}, {"nama": "HD Belido 1/2", "ket": "1 sak / 150", "sizes": [{"u": "150", "m": 8300, "j1": 10000}]}, {"nama": "HD Belido 1/4", "ket": "1 sak / 150", "sizes": [{"u": "150", "m": 8300, "j1": 10000}]}, {"nama": "HD Belido 2", "ket": "1 sak / 150", "sizes": [{"u": "150", "m": 8300, "j1": 10000}]}, {"nama": "Isolasi SNS", "ket": "satuan", "sizes": [{"u": "", "m": 2200, "j1": 3000}]}, {"nama": "Jaxin Pop Ice", "ket": "roll", "sizes": [{"u": "14 Oz", "m": 9500, "j1": 11500}]}, {"nama": "Karet Gelang KLC", "ket": "1 coly / 30", "sizes": [{"u": "3 kg", "m": 5250, "j1": 7000}]}, {"nama": "Kertas Nasi Antarco", "ket": "1 coly / 10", "sizes": [{"u": "", "m": 37500, "j1": 42000}]}, {"nama": "Kertas Nasi Monpera", "ket": "1 coly / 25", "sizes": [{"u": "", "m": 24000, "j1": 29000}]}, {"nama": "Lasegar botol 500 ml", "ket": "", "sizes": [{"u": "", "m": null, "j1": 9000}]}, {"nama": "Lunch Box M", "ket": "2 pack / 200", "sizes": [{"u": "200 lbr", "m": 49000, "j1": 51000}]}, {"nama": "Lunch Box S", "ket": "2 pack / 200", "sizes": [{"u": "200 lbr", "m": 37000, "j1": 39000}]}, {"nama": "Mika 1A Tehno", "ket": "1 coly / 500", "sizes": [{"u": "10 pack", "m": 43500, "j1": 50000}]}, {"nama": "Mika 2A Tehno", "ket": "1 coly / 1000", "sizes": [{"u": "20 pack", "m": 27000, "j1": 30000}]}, {"nama": "Mika 3 VIP", "ket": "1 coly / 2000", "sizes": [{"u": "20 pack x 100 bh", "m": 22900, "j1": 26000}]}, {"nama": "Mika 4 VIP", "ket": "1 coly / 2000", "sizes": [{"u": "20 pack x 100 bh", "m": 16000, "j1": 19000}]}, {"nama": "Mika 5 VIP", "ket": "15 pack / 1500", "sizes": [{"u": "", "m": 10933, "j1": 14000}]}, {"nama": "Mika 6 VIP", "ket": "25 pack / 2500", "sizes": [{"u": "", "m": 7640, "j1": 11000}]}, {"nama": "Mika Sifon 18", "ket": "1 coly / 500 lbr", "sizes": [{"u": "10 pack x 50 lbr", "m": 44000, "j1": 50000}]}, {"nama": "Mika Sifon 20", "ket": "1 coly / 250 lbr", "sizes": [{"u": "5 pack x 50 lbr", "m": 48000, "j1": 54000}]}, {"nama": "Mika Sifon 25", "ket": "1 coly / 100 lbr", "sizes": [{"u": "2 pack x 50 lbr", "m": 130000, "j1": 140000}]}, {"nama": "MM Pop Ice", "ket": "roll", "sizes": [{"u": "10 Oz", "m": 9500, "j1": 11500}, {"u": "12 Oz", "m": 9500, "j1": 11500}, {"u": "16 Oz", "m": 9500, "j1": 11500}]}, {"nama": "Pipet Gajah", "ket": "1 ball / 50", "sizes": [{"u": "50", "m": 9200, "j1": 12000}]}, {"nama": "Pipet LOS", "ket": "1 ball / 20", "sizes": [{"u": "20", "m": 8125, "j1": 10000}]}, {"nama": "Pipet Pop Ice Kuda Laut", "ket": "1 ball / 120", "sizes": [{"u": "120", "m": 2125, "j1": 4000}]}, {"nama": "PP 20 x 40 x 0,3", "ket": "1 coly / 25", "sizes": [{"u": "25 bks", "m": 43000, "j1": 46000}]}, {"nama": "PP 20 x 40 x 0,6", "ket": "20 kg / 20", "sizes": [{"u": "20 bks", "m": 43000, "j1": 46000}]}, {"nama": "PP 40 x 70 x 0,3", "ket": "satuan", "sizes": [{"u": "", "m": 41000, "j1": 45000}]}, {"nama": "PP 45 x 75 x 0,3", "ket": "satuan", "sizes": [{"u": "", "m": 41000, "j1": 45000}]}, {"nama": "PP 60 x 100 x 0,3", "ket": "1 coly / 25", "sizes": [{"u": "25 bks", "m": 43000, "j1": 46000}]}, {"nama": "Pulpy", "ket": "", "sizes": [{"u": "", "m": null, "j1": 7000}]}, {"nama": "Sendok Putih", "ket": "1 dus / 120", "sizes": [{"u": "120", "m": 2708, "j1": 4000}]}, {"nama": "Streaform 03", "ket": "3 coly", "sizes": [{"u": "", "m": 42500, "j1": 45000}]}, {"nama": "Tali Rafia Hitam", "ket": "1 coly / 15", "sizes": [{"u": "500 gr", "m": 7667, "j1": 10000}, {"u": "1000 gr", "m": 15667, "j1": 18000}]}, {"nama": "Teh Pucuk / Nipis Madu", "ket": "", "sizes": [{"u": "", "m": null, "j1": 5000}]}, {"nama": "Tusuk Sate Duren", "ket": "1/2 dus / 20", "sizes": [{"u": "", "m": 12250, "j1": 14000}]}, {"nama": "Tusuk Sate HKM", "ket": "1 dus / 40", "sizes": [{"u": "", "m": 11000, "j1": 13000}]}];
-const APP_V = '27';   // naikkan tiap push + isi sama di ver.txt (paksa HP ambil versi baru)
+const APP_V = '28';   // naikkan tiap push + isi sama di ver.txt (paksa HP ambil versi baru)
 const KEYC = 'tokoWijayaKasir_v1', KEYH = 'tokoWijayaHargaUrl', KEYK = 'tokoWijayaKasirUrl', KEYN = 'tokoWijayaNamaCust';
 const $ = id => document.getElementById(id);
 const rp = n => 'Rp ' + Number(n||0).toLocaleString('id-ID');
@@ -305,6 +327,7 @@ function renderCart(){
 
 $('list').addEventListener('click', e=>{
   const c = e.target.closest('.card'); if(!c) return;
+  EDITADD = false;
   const it = ITEMS[Number(c.dataset.i)];
   const sizes = it.sizes && it.sizes.length ? it.sizes : [{u:'', j1:0, m:null}];
   if(sizes.length === 1){ addToCart(it, sizes[0], 1); return; }
@@ -346,10 +369,11 @@ $('iAdd').addEventListener('click', ()=>{
   if(!pickItem) return;
   const k = Number($('iSize').value)||0;
   const q = Math.max(1, Number(String($('iQty').value).replace(/[^0-9]/g,''))||1);
-  addToCart(pickItem, pickItem.sizes[k], q);
+  if(EDITADD){ edAdd(pickItem, pickItem.sizes[k], q); EDITADD = false; }
+  else addToCart(pickItem, pickItem.sizes[k], q);
   $('mItem').classList.remove('on'); pickItem = null;
 });
-$('iCancel').addEventListener('click', ()=> $('mItem').classList.remove('on'));
+$('iCancel').addEventListener('click', ()=>{ EDITADD = false; $('mItem').classList.remove('on'); });
 
 $('cartList').addEventListener('click', e=>{
   const inc = e.target.dataset.inc, dec = e.target.dataset.dec;
@@ -501,6 +525,8 @@ function lihatStruk(id){
   showReceipt(x);
 }
 function showReceipt(trx){
+  if(ED) batalEdit();
+  RT = trx;
   const lines = [];
   lines.push('TOKO WIJAYA PLASTIK');
   lines.push('==============================');
@@ -526,9 +552,10 @@ function showReceipt(trx){
   lines.push('==============================');
   lines.push('Terima kasih');
   $('receiptText').textContent = lines.join('\n');
+  $('rEdit').style.display = (KURL && trx.id) ? '' : 'none';
   $('mReceipt').classList.add('on');
 }
-$('rClose').addEventListener('click', ()=> $('mReceipt').classList.remove('on'));
+$('rClose').addEventListener('click', ()=>{ if(ED) batalEdit(); $('mReceipt').classList.remove('on'); });
 $('rPrint').addEventListener('click', ()=>{
   $('mReceipt').classList.add('printing');
   window.print();
@@ -539,6 +566,196 @@ $('rShare').addEventListener('click', ()=>{
   if(navigator.share){ navigator.share({text: txt}).catch(()=>{}); }
   else { alert('Tekan lama teks struk untuk menyalin.'); }
 });
+
+// ===== ubah struk: tambah / hapus barang tanpa ketik ulang =====
+let RT = null, ED = null, EDITADD = false;
+
+function hitungItems(items){ return items.reduce((a,i)=> a + Number(i.qty||0)*Number(i.harga||0), 0); }
+
+function mulaiEdit(){
+  if(!RT || !RT.id){ alert('Struk ini tidak bisa diubah.'); return; }
+  if(!KURL){ alert('URL kasir belum diisi (tombol gear). Perubahan tidak bisa disimpan.'); return; }
+  ED = {
+    trx: RT,
+    items: (RT.items||[]).map(i=>({
+      nama: i.nama, ukuran: String(i.ukuran||''), qty: Number(i.qty||0),
+      harga: Number(i.harga||0), modal: Number(i.modal||0)
+    })),
+    cash: Number(RT.bayar != null ? RT.bayar : (RT.total||0)) || 0
+  };
+  renderEdit();
+}
+
+function batalEdit(){
+  ED = null; EDITADD = false;
+  $('rEditBox').style.display = 'none'; $('rEditBox').innerHTML = '';
+  $('rEditActs').style.display = 'none'; $('rActs').style.display = 'flex';
+  $('receiptText').style.display = '';
+  if(RT) showReceipt(RT);
+}
+
+function renderEdit(){
+  if(!ED) return;
+  const t = ED.trx, isQ = (t.metode||'Cash') === 'QRIS', tot = hitungItems(ED.items);
+  $('receiptText').style.display = 'none';
+  $('rActs').style.display = 'none';
+  $('rEditActs').style.display = 'flex';
+  $('rEditBox').style.display = 'block';
+  $('rEditBox').innerHTML =
+    '<div class="eHead">Ubah struk '+t.id+' &middot; '+t.tanggal+' '+t.jam+'</div>'+
+    ED.items.map((i,k)=>
+      '<div class="ei"><div class="nm">'+i.nama+(i.ukuran? ' <small style="display:inline">('+i.ukuran+')</small>':'')+
+      '<small>'+rp(i.harga)+' / item</small></div>'+
+      '<div class="qt"><button data-ed="dec" data-k="'+k+'">&minus;</button><span>'+i.qty+'</span>'+
+      '<button data-ed="inc" data-k="'+k+'">+</button></div>'+
+      '<div class="hr">'+rp(i.qty*i.harga)+'</div>'+
+      '<button class="x" data-ed="del" data-k="'+k+'">&times;</button></div>').join('')+
+    (ED.items.length? '' : '<div class="rkNote">Belum ada barang. Tekan &ldquo;+ Tambah barang&rdquo;.</div>')+
+    '<div class="tot2" style="margin-top:10px;border-top:1px solid #e6eae6;padding-top:9px"><span>Total baru</span><b>'+rp(tot)+'</b></div>'+
+    (isQ
+      ? '<div style="font-size:12px;color:#0f7a55;font-weight:700;margin-top:4px">QRIS &mdash; bayar otomatis sebesar total.</div>'
+      : '<label style="margin-top:8px">Uang diterima (Rp)</label>'+
+        '<input id="eCash" inputmode="numeric" value="'+Number(ED.cash||0)+'">'+
+        '<div class="tot2" style="margin-top:6px"><span>Kembalian</span><b id="eChange">'+rp(Math.max(0, Number(ED.cash||0)-tot))+'</b></div>')+
+    '<div id="eWarn" style="display:none;margin-top:8px;font-size:13px;color:#b00;font-weight:700"></div>';
+  refreshEditPay();
+};
+
+function refreshEditPay(){
+  if(!ED) return;
+  const tot = hitungItems(ED.items), isQ = (ED.trx.metode||'Cash') === 'QRIS';
+  const kurang = !isQ && Number(ED.cash||0) < tot;
+  const ch = $('eChange'); if(ch) ch.textContent = rp(Math.max(0, Number(ED.cash||0)-tot));
+  const w = $('eWarn');
+  if(w){
+    w.style.display = kurang ? 'block' : 'none';
+    w.textContent = kurang ? ('Uang diterima kurang ' + rp(tot-Number(ED.cash||0)) + ' — belum bisa disimpan.') : '';
+  }
+  $('rSave').disabled = kurang || !ED.items.length;
+  $('rSave').style.opacity = ($('rSave').disabled ? .5 : 1);
+}
+
+$('rEditBox').addEventListener('click', e=>{
+  const b = e.target.closest('[data-ed]');
+  if(!b || !ED) return;
+  const k = Number(b.dataset.k), act = b.dataset.ed;
+  if(act === 'inc') ED.items[k].qty++;
+  else if(act === 'dec'){ ED.items[k].qty--; if(ED.items[k].qty <= 0) ED.items.splice(k,1); }
+  else if(act === 'del'){ ED.items.splice(k,1); }
+  renderEdit();
+});
+$('rEditBox').addEventListener('input', e=>{
+  if(e.target.id !== 'eCash' || !ED) return;
+  ED.cash = Number(String(e.target.value).replace(/[^0-9]/g,'')) || 0;
+  refreshEditPay();
+});
+
+function edAdd(it, size, qty){
+  if(!ED) return;
+  const u = size.u || '';
+  const found = ED.items.find(i=> i.nama === it.nama && i.ukuran === u && Number(i.harga) === Number(size.j1));
+  if(found) found.qty += qty;
+  else ED.items.push({nama: it.nama, ukuran: u, harga: Number(size.j1)||0, modal: Number(size.m||0)||0, qty: qty});
+  $('mPick').classList.remove('on');
+  renderEdit();
+}
+
+// daftar barang untuk menambah ke struk (pakai ITEMS yang sudah dimuat di kasir)
+function renderPick(filter){
+  const f = norm(filter||'').trim().split(/\s+/).filter(Boolean);
+  const out = ITEMS.filter(it=>{
+    const hay = norm(it.nama + ' ' + (it.sizes||[]).map(s=>s.u).join(' ') + ' ' + (it.ket||''));
+    return f.every(w=> hay.includes(w));
+  });
+  $('pList').innerHTML = out.length
+    ? out.map(it=>{
+        const s0 = (it.sizes||[])[0] || {u:'', j1:0};
+        const multi = (it.sizes||[]).length > 1;
+        return '<div class="card" data-p="'+ITEMS.indexOf(it)+'"><div class="rowi"><div><div class="n">'+it.nama+'</div>'+
+          '<div class="k">'+(it.ket||'')+(multi? ' &middot; '+it.sizes.length+' ukuran' : (s0.u? ' &middot; '+s0.u : ''))+'</div></div>'+
+          '<div><div class="p">'+rp(s0.j1)+'</div></div></div></div>';
+      }).join('')
+    : '<div class="empty">Barang tidak ditemukan.</div>';
+}
+$('pQ').addEventListener('input', ()=> renderPick($('pQ').value));
+$('pClose').addEventListener('click', ()=> $('mPick').classList.remove('on'));
+$('pList').addEventListener('click', e=>{
+  const c = e.target.closest('[data-p]'); if(!c) return;
+  const it = ITEMS[Number(c.dataset.p)];
+  const sizes = (it.sizes && it.sizes.length) ? it.sizes : [{u:'', j1:0, m:null}];
+  if(sizes.length === 1){ edAdd(it, sizes[0], 1); return; }
+  EDITADD = true; pickItem = it;
+  $('iTitle').textContent = it.nama;
+  $('iSize').innerHTML = sizes.map((s,k)=>'<option value="'+k+'">'+(s.u||'-')+' &middot; '+rp(s.j1)+'</option>').join('');
+  $('iQty').value = 1;
+  $('mItem').classList.add('on');
+});
+
+$('rEdit').addEventListener('click', mulaiEdit);
+$('rCancel').addEventListener('click', batalEdit);
+$('rAdd').addEventListener('click', ()=>{
+  if(!ED) return;
+  $('pQ').value = '';
+  renderPick('');
+  $('mPick').classList.add('on');
+  setTimeout(()=> $('pQ').focus(), 120);
+});
+
+async function simpanEdit(){
+  if(!ED) return;
+  const t = ED.trx, items = ED.items;
+  const tot = hitungItems(items);
+  if(!items.length){ alert('Struk harus punya minimal 1 barang.'); return; }
+  const isQ = (t.metode||'Cash') === 'QRIS';
+  const bayar = isQ ? tot : Number(ED.cash||0);
+  if(!isQ && bayar < tot){ alert('Uang diterima kurang ' + rp(tot-bayar) + '.'); return; }
+  const dmy = String(t.tanggal||'').split('/');
+  const ymd = (dmy.length === 3) ? (dmy[2]+'-'+dmy[1]+'-'+dmy[0]) : '';
+  let nid = trxId(ymd);
+  const dipakai = new Set((CACHE_TRX||[]).map(x=> String(x.id)).concat([String(t.id)]));
+  while(dipakai.has(nid)) nid = trxId(ymd);          // jangan pernah pakai ID yang sudah ada
+  const baru = Object.assign({}, t, {
+    id: nid,
+    items: items.map(i=>({nama:i.nama, ukuran:i.ukuran, qty:i.qty, harga:i.harga, modal:i.modal, subtotal: i.qty*i.harga})),
+    total: tot, bayar: bayar, kembali: isQ ? 0 : Math.max(0, bayar-tot)
+  });
+  $('rSave').disabled = true;
+  const kirim = o => fetch(KURL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(o)});
+  const ambil = async ()=>{
+    const r2 = await fetch(KURL + (KURL.includes('?')?'&':'?') + 't=' + Date.now());
+    const all = await r2.json();
+    if(Array.isArray(all)) CACHE_TRX = all;
+    return CACHE_TRX || [];
+  };
+  try{
+    await (await kirim(baru)).text().catch(()=> '');          // 1) tulis struk baru dulu (data lama belum disentuh)
+    let all = await ambil();
+    if(!all.some(x=> String(x.id) === String(baru.id))){
+      $('rSave').disabled = false;
+      alert('Perubahan GAGAL dikirim ke Sheet. Struk lama masih utuh.\n\nCek internet / URL kasir, lalu coba lagi.');
+      return;
+    }
+    await (await kirim({action:'hapus', id: t.id})).text().catch(()=> '');   // 2) baru hapus struk lama
+    all = await ambil();
+    const adaLama = all.some(x=> String(x.id) === String(t.id));
+    const hr = all.find(x=> String(x.id) === String(baru.id));
+    ED = null; EDITADD = false;
+    $('rEditBox').style.display = 'none'; $('rEditBox').innerHTML = '';
+    $('rEditActs').style.display = 'none'; $('rActs').style.display = 'flex';
+    $('receiptText').style.display = '';
+    RT = hr || baru; showReceipt(RT);
+    if($('mRekap').classList.contains('on') && $('rDate').value) loadRekap().catch(()=>{});
+    if(adaLama){
+      alert('Struk baru sudah tersimpan (' + baru.id + '), tapi struk lama (' + t.id + ') BELUM terhapus — sekarang ada 2 struk.\n\nHapus struk lama lewat tombol "Hapus transaksi ini" di rekap.');
+    } else {
+      showToast('Struk diperbarui: ' + rp(tot));
+    }
+  }catch(e){
+    $('rSave').disabled = false;
+    alert('Gagal menyimpan perubahan. Cek internet / URL kasir.');
+  }
+}
+$('rSave').addEventListener('click', simpanEdit);
 
 // ===== rekap =====
 $('tabKasir').addEventListener('click', ()=>showKasir());
